@@ -1,0 +1,14 @@
+{
+  "weights":{"a":2,"b":1},"events":[],"capacities":{"a":2,"b":1},
+  "timed_events":[
+    {"time":0,"type":"request","id":"r1","duration":5},
+    {"time":0,"type":"request","id":"r2","duration":3},
+    {"time":1,"type":"request","id":"r3","duration":5},
+    {"time":1,"type":"request","id":"r4","duration":2},
+    {"time":2,"type":"health","service":"a","healthy":false},
+    {"time":2,"type":"health","service":"b","healthy":false},
+    {"time":2,"type":"request","id":"r5","duration":2},
+    {"time":3,"type":"health","service":"b","healthy":true},
+    {"time":6,"type":"request","id":"r6","duration":2}
+  ]
+}

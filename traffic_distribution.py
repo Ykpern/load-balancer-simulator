@@ -20,8 +20,12 @@ def base_run(data):
 
 
 from least_connections import analyze as engineering_analysis
+from timed_routing import compare as timed_compare
 
 def run(data):
     """Execute core and independent engineering analyses on a shared scenario."""
     report = base_run(data)
-    return {**report, "engineering_analysis": engineering_analysis(data)}
+    report = {**report, "engineering_analysis": engineering_analysis(data)}
+    if 'timed_events' in data:
+        report['timed_routing']=timed_compare(data)
+    return report

@@ -14,7 +14,7 @@ cd load-balancer-simulator
 python report_cli.py --input examples/scenario.json --output report.json
 ```
 
-The report prints to stdout; `--output` also saves JSON.
+The report prints UTF-8 JSON; `--output` also saves it.
 
 ## Compare routing strategies without a live proxy
 
@@ -44,6 +44,20 @@ flowchart TD
     I --> J["Increment selected service counters and append trace"]
     J --> E
 ```
+
+## Model actual overlap with a completion heap
+
+The original two-policy batch replay is useful for reasoning about distribution, but cannot represent overlapping requests. [`timed_routing.py`](timed_routing.py) adds a discrete-event simulator: request arrival and service health events advance a logical clock; a min-heap releases connections when their duration ends. Completions at a timestamp are processed before arrivals at that timestamp. Services have separate weights and maximum active connections.
+
+Two policies run against the same event list: smooth weighted round robin and weighted least connections. Ineligible services are excluded; a request is dropped with `unavailable` if no service is healthy, or `saturated` if healthy capacity is exhausted. A health change stops new work but lets already assigned work complete. The report includes peak connections, busy connection-ticks, utilization, completions and a conservation check.
+
+```sh
+python report_cli.py --input examples/timed.json
+```
+
+In [the timed scenario](examples/timed.json), both policies receive six requests, assign and complete four, drop one due to saturation and another during a full outage, and drain at tick eight. Service `a` peaks at two active requests and `b` at one. Both utilization values are 0.625 for this fixture. They need not be equal on other arrival patterns or durations.
+
+Try increasing a duration or changing capacity. This is still a deterministic local model, not a live network proxy or a benchmark of physical server performance.
 
 ## Nine requests across changing service health
 
@@ -75,7 +89,7 @@ python batch_runner.py examples/batch.json --workers 2
 ```
 
 - Read: `GET /api/info`, `GET /api/scenario`
-- Execute: `POST /api/run`, `POST /api/batch` (body: `{"items": [...], "workers": 2}`)
+- Execute: `POST /api/run`, `POST /api/batch` (body: `{"items": [...], "workers": 2}`). POST request bodies are limited to 256 KiB, with a five-second socket read timeout.
 - Batch: ID + scenario per entry; 16 items, 4 workers maximum. Ordered results, isolated failures, successful-input SHA-256 fingerprints.
 
 Raw HTTP request in PowerShell:
@@ -104,6 +118,7 @@ python test_server.py
 python test_least_connections.py
 python test_client.py
 python test_batch_runner.py
+python test_timed_routing.py
 ```
 
 ## Implementation entry points
