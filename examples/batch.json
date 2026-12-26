@@ -1,0 +1,68 @@
+[
+  {
+    "id": "baseline",
+    "scenario": {
+      "weights": {
+        "a": 2,
+        "b": 1
+      },
+      "events": [
+        {
+          "type": "requests",
+          "count": 6
+        },
+        {
+          "type": "health",
+          "service": "a",
+          "healthy": false
+        },
+        {
+          "type": "requests",
+          "count": 2
+        },
+        {
+          "type": "health",
+          "service": "b",
+          "healthy": false
+        },
+        {
+          "type": "requests",
+          "count": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "repeat",
+    "scenario": {
+      "weights": {
+        "a": 2,
+        "b": 1
+      },
+      "events": [
+        {
+          "type": "requests",
+          "count": 6
+        },
+        {
+          "type": "health",
+          "service": "a",
+          "healthy": false
+        },
+        {
+          "type": "requests",
+          "count": 2
+        },
+        {
+          "type": "health",
+          "service": "b",
+          "healthy": false
+        },
+        {
+          "type": "requests",
+          "count": 1
+        }
+      ]
+    }
+  }
+]
