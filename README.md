@@ -8,20 +8,28 @@ Weighted routing and least-connections routing answer different scheduling needs
 
 The weighted balancer distributes requests according to configured weights and health. The independent least-connections algorithm chooses minimum active connections normalized by weight and simulates connection completion after each request batch.
 
+### Health events and weighted least-connections routing
+
+The detailed flow shows `least_connections.py`. The separate weighted balancer replays the same event stream with a weighted cyclic schedule; both outputs appear in the combined report.
+
 ```mermaid
 flowchart TD
-    A["Weights and health events"]
-    B["Distribute weighted requests"]
-    C["Simulate least connections"]
-    D["Routing distribution report"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    A["Weights, healthy nodes and zero active counts"] --> B{"Next event?"}
+    B -->|No| Z["Return assignments, active counts and dropped requests"]
+    B -->|Yes| C{"Health update or request batch?"}
+    C -->|Health update| D["Update service health"]
+    D --> B
+    C -->|Request batch| E{"Requests remaining in batch?"}
+    E -->|No| K["Decrement active counts to simulate completion"]
+    K --> B
+    E -->|Yes| F["Filter healthy services with positive weight"]
+    F --> G{"Eligible service exists?"}
+    G -->|No| H["Increment dropped-request count"]
+    H --> E
+    G -->|Yes| I["Select minimum active connections / weight"]
+    I --> J["Increment selected service counters and append trace"]
+    J --> E
 ```
-
-The two branches use the same input. `least_connections.py` contributes its own findings to the report assembled by `traffic_distribution.py`, so the results can be inspected side by side.
 
 ## Getting started
 
